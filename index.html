@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOP - Quy Trình Procurement</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Space+Mono:wght@700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* GLOBAL STYLES */
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* TAB BAR SWITCHER STYLES */
+        .switcher-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* BIDDING THEME SCOPED */
+        .bidding-theme {
+            --ink: #102a43;
+            --muted: #627d98;
+            --navy: #12355b;
+            --cyan: #00a7a5;
+            --amber: #f4b942;
+            --red: #c84a47;
+            --green: #16856b;
+            --paper: #f4f7f8;
+            --line: #cbd8df;
+
+            background: linear-gradient(135deg, rgb(244, 247, 248), rgb(232, 241, 242));
+            color: var(--ink);
+            font-family: "DM Sans", sans-serif;
+            min-height: calc(100vh - 65px);
+            width: 100%;
+            margin: 0;
+            position: relative;
+        }
+
+        .bidding-theme button,
+        .bidding-theme a {
+            font: inherit;
+        }
+
+        .bidding-theme :focus-visible {
+            outline: 3px solid #f4b942;
+            outline-offset: 3px;
+        }
+
+        .bidding-theme .app-shell {
+            width: 100%;
+            min-height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bidding-theme .app-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: .25;
+            background-image:
+                linear-gradient(rgba(18, 53, 91, .06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 53, 91, .06) 1px, transparent 1px);
+            background-size: 30px 30px;
+            mask-image: linear-gradient(to bottom, black, transparent 80%);
+        }
+
+        .bidding-theme .hero-band {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+        }
+
+        .bidding-theme .hero-band::after {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            right: -120px;
+            top: -245px;
+            z-index: -1;
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 50%;
+            box-shadow: 0 0 0 55px rgba(255, 255, 255, .04), 0 0 0 110px rgba(255, 255, 255, .03);
+        }
+
+        .bidding-theme .eyebrow {
+            letter-spacing: .18em;
+            text-transform: uppercase;
+        }
+
+        .bidding-theme .process-nav {
+            scrollbar-width: thin;
+        }
+
+        .bidding-theme .nav-step {
+            min-width: 128px;
+            position: relative;
+            transition: transform .2s ease, background .2s ease, color .2s ease;
+        }
+
+        .bidding-theme .nav-step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: 22px;
+            left: calc(50% + 23px);
+            width: calc(100% - 46px);
+            height: 2px;
+            background: #b9cad2;
+        }
+
+        .bidding-theme .nav-step:hover {
+            transform: translateY(-2px);
+        }
+
+        .bidding-theme .nav-step.is-active .nav-dot {
+            background: var(--amber);
+            color: var(--navy);
+            box-shadow: 0 0 0 5px rgba(244, 185, 66, .22);
+        }
+
+        .bidding-theme .nav-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--muted);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .bidding-theme .process-grid {
+            position: relative;
+        }
+
+        .bidding-theme .process-grid::before {
+            content: "";
+            position: absolute;
+            top: 30px;
+            bottom: 30px;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-1px);
+            background: linear-gradient(to bottom, var(--cyan), var(--amber), var(--navy));
+            opacity: .4;
+        }
+
+        .bidding-theme .step-card {
+            position: relative;
+            opacity: 0;
+            transform: translateY(16px);
+            animation: cardIn .55s ease forwards;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .bidding-theme .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 45px rgba(16, 42, 67, .13);
+        }
+
+        .bidding-theme .step-card.is-targeted {
+            animation: pulseCard .7s ease;
+        }
+
+        .bidding-theme .step-card::before {
+            content: "";
+            position: absolute;
+            top: 31px;
+            width: 28px;
+            height: 2px;
+            background: var(--line);
+        }
+
+        .bidding-theme .step-card.left-card::before {
+            right: -28px;
+        }
+
+        .bidding-theme .step-card.right-card::before {
+            left: -28px;
+        }
+
+        .bidding-theme .step-number {
+            font-family: "Space Mono", monospace;
+            letter-spacing: -.06em;
+        }
+
+        .bidding-theme .decision-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .75rem;
+        }
+
+        .bidding-theme .branch {
+            border-left: 3px solid;
+        }
+
+        .bidding-theme .branch-no {
+            border-color: var(--red);
+        }
+
+        .bidding-theme .branch-yes {
+            border-color: var(--green);
+        }
+
+        .bidding-theme .flow-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            width: 23px;
+            height: 23px;
+            border-radius: 50%;
+            background: #e7eef2;
+            color: var(--navy);
+        }
+
+        .bidding-theme .status-pill {
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        /* QUOTATION THEME SCOPED */
+        .quotation-theme {
+            background: linear-gradient(145deg, rgb(7, 21, 29), rgb(11, 38, 49));
+            color: #f3fbfc;
+            font-family: "DM Sans", sans-serif;
+            min-height: calc(100vh - 65px);
+            width: 100%;
+            margin: 0;
+            position: relative;
+        }
+
+        .quotation-theme .app-shell {
+            width: 100%;
+            min-height: 100%;
+            position: relative;
+            isolation: isolate;
+        }
+
+        .quotation-theme .app-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(89, 184, 199, .055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(89, 184, 199, .055) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: linear-gradient(to bottom, black 0%, transparent 80%);
+        }
+
+        .quotation-theme .app-shell::after {
+            content: "";
+            position: absolute;
+            width: 42rem;
+            height: 42rem;
+            right: -16rem;
+            top: -17rem;
+            z-index: -1;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(66, 211, 229, .17), transparent 68%);
+            pointer-events: none;
+        }
+
+        .quotation-theme .heading-font {
+            font-family: "Fraunces", serif;
+        }
+
+        .quotation-theme .eyebrow {
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .quotation-theme .hero-title {
+            max-width: 920px;
+            line-height: .98;
+            letter-spacing: -.045em;
+            text-wrap: balance;
+        }
+
+        .quotation-theme .top-rule {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(173, 224, 231, .48), transparent);
+        }
+
+        .quotation-theme .role-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .42rem;
+            border: 1px solid rgba(190, 231, 237, .2);
+            border-radius: 999px;
+            padding: .45rem .72rem;
+            background: rgba(5, 21, 29, .56);
+            white-space: nowrap;
+        }
+
+        .quotation-theme .progress-rail {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .75rem;
+        }
+
+        .quotation-theme .progress-rail::before {
+            content: "";
+            position: absolute;
+            top: 1.25rem;
+            left: 7%;
+            right: 7%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan), var(--amber), var(--coral), var(--green));
+            opacity: .46;
+        }
+
+        .quotation-theme .progress-button {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            border: 0;
+            color: inherit;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 14px;
+            padding: .25rem;
+        }
+
+        .quotation-theme .progress-button:focus-visible,
+        .quotation-theme .flow-card:focus-visible,
+        .quotation-theme .utility-button:focus-visible {
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+
+        .quotation-theme .progress-number {
+            width: 2.55rem;
+            height: 2.55rem;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 2px solid var(--step-color);
+            color: var(--step-color);
+            background: #071820;
+            box-shadow: 0 0 0 5px rgba(7, 24, 32, .9);
+            font-weight: 800;
+            transition: transform .25s ease, background .25s ease, color .25s ease;
+        }
+
+        .quotation-theme .progress-button[aria-current="step"] .progress-number {
+            color: #061820;
+            background: var(--step-color);
+            transform: scale(1.12);
+        }
+
+        .quotation-theme .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.2rem;
+        }
+
+        .quotation-theme .flow-card {
+            --step-color: var(--cyan);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(181, 226, 233, .18);
+            border-top: 4px solid var(--step-color);
+            border-radius: 22px;
+            padding: 1.45rem;
+            background: linear-gradient(145deg, rgba(17, 45, 58, .96), rgba(7, 25, 34, .96));
+            box-shadow: 0 18px 54px rgba(0, 0, 0, .24);
+            cursor: pointer;
+            transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+            animation: card-enter .6s both;
+            animation-delay: var(--delay);
+        }
+
+        .quotation-theme .flow-card:hover {
+            transform: translateY(-3px);
+            border-color: color-mix(in srgb, var(--step-color) 60%, transparent);
+        }
+
+        .quotation-theme .flow-card.is-active {
+            box-shadow: 0 22px 65px rgba(0, 0, 0, .35), 0 0 0 2px var(--step-color);
+        }
+
+        .quotation-theme .flow-card::after {
+            content: attr(data-step);
+            position: absolute;
+            right: -.2rem;
+            top: -2.4rem;
+            color: var(--step-color);
+            opacity: .075;
+            font-family: "Fraunces", serif;
+            font-size: 10rem;
+            line-height: 1;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .quotation-theme .step-1 {
+            --step-color: var(--cyan);
+        }
+
+        .quotation-theme .step-2 {
+            --step-color: var(--amber);
+        }
+
+        .quotation-theme .step-3 {
+            --step-color: var(--coral);
+        }
+
+        .quotation-theme .step-4 {
+            --step-color: var(--green);
+        }
+
+        .quotation-theme .step-head {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .quotation-theme .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .35rem .65rem;
+            border-radius: 999px;
+            border: 1px solid color-mix(in srgb, var(--step-color) 50%, transparent);
+            background: color-mix(in srgb, var(--step-color) 12%, transparent);
+            color: var(--step-color);
+            font-weight: 700;
+        }
+
+        .quotation-theme .step-icon {
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 14px;
+            color: var(--step-color);
+            background: color-mix(in srgb, var(--step-color) 12%, #07151d);
+            border: 1px solid color-mix(in srgb, var(--step-color) 38%, transparent);
+        }
+
+        .quotation-theme .card-summary {
+            position: relative;
+            z-index: 1;
+            margin-top: 1.1rem;
+        }
+
+        .quotation-theme .card-details {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows .35s ease, opacity .35s ease;
+        }
+
+        .quotation-theme .card-details>div {
+            overflow: hidden;
+        }
+
+        .quotation-theme .flow-card.is-active .card-details,
+        .quotation-theme .cards-expanded .card-details {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+
+        .quotation-theme .detail-list {
+            margin: 1rem 0 0;
+            padding: 1rem 0 0;
+            border-top: 1px solid rgba(184, 223, 230, .14);
+            list-style: none;
+        }
+
+        .quotation-theme .detail-list li {
+            display: flex;
+            gap: .65rem;
+            margin-top: .7rem;
+            color: #c7d9de;
+            line-height: 1.5;
+        }
+
+        .quotation-theme .detail-list li::before {
+            content: "";
+            width: .48rem;
+            height: .48rem;
+            margin-top: .44rem;
+            border-radius: 50%;
+            flex: 0 0 auto;
+            background: var(--step-color);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--step-color) 13%, transparent);
+        }
+
+        .quotation-theme .decision-box {
+            margin-top: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .65rem;
+        }
+
+        .quotation-theme .decision {
+            border-radius: 14px;
+            padding: .8rem;
+            border: 1px solid rgba(255, 255, 255, .1);
+            min-height: 92px;
+        }
+
+        .quotation-theme .decision-approve {
+            background: rgba(38, 180, 117, .1);
+        }
+
+        .quotation-theme .decision-return {
+            background: rgba(255, 108, 90, .1);
+        }
+
+        .quotation-theme .output-strip {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            border-radius: 14px;
+            padding: .75rem .85rem;
+            color: #eafcff;
+            background: rgba(1, 12, 17, .48);
+            border: 1px solid rgba(179, 225, 232, .13);
+        }
+
+        .quotation-theme .flow-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .75rem;
+            grid-column: 1 / -1;
+            color: #99b9c1;
+        }
+
+        .quotation-theme .flow-connector::before,
+        .quotation-theme .flow-connector::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: linear-gradient(90deg, transparent, rgba(168, 218, 226, .28));
+        }
+
+        .quotation-theme .flow-connector::after {
+            background: linear-gradient(90deg, rgba(168, 218, 226, .28), transparent);
+        }
+
+        .quotation-theme .finish-panel {
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+            border: 1px solid rgba(93, 226, 165, .38);
+            padding: 1.35rem;
+            background: linear-gradient(120deg, rgba(15, 80, 63, .78), rgba(8, 39, 43, .94));
+        }
+
+        .quotation-theme .finish-panel::after {
+            content: "";
+            position: absolute;
+            inset: 0 0 0 auto;
+            width: 34%;
+            background: repeating-linear-gradient(135deg, transparent 0 11px, rgba(93, 226, 165, .05) 11px 12px);
+            pointer-events: none;
+        }
+
+        .quotation-theme .utility-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            border: 1px solid rgba(188, 229, 235, .22);
+            border-radius: 999px;
+            padding: .68rem 1rem;
+            background: rgba(7, 25, 34, .78);
+            color: #eefcfd;
+            cursor: pointer;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .quotation-theme .utility-button:hover {
+            background: rgba(24, 62, 75, .92);
+            transform: translateY(-1px);
+        }
+
+        .quotation-theme .hidden-state {
+            display: none !important;
+        }
+
+        /* MEDIA QUERIES FOR BIDDING */
+        @media (max-width: 767px) {
+            .bidding-theme .process-grid::before {
+                left: 24px;
+            }
+
+            .bidding-theme .step-card {
+                margin-left: 47px;
+            }
+
+            .bidding-theme .step-card::before,
+            .bidding-theme .step-card.left-card::before,
+            .bidding-theme .step-card.right-card::before {
+                left: -24px;
+                right: auto;
+                width: 24px;
+            }
+
+            .bidding-theme .decision-row {
+                grid-template-columns: 1fr;
+            }
+
+            .bidding-theme .nav-step:not(:last-child)::after {
+                display: none;
+            }
+        }
+
+        /* MEDIA QUERIES FOR QUOTATION */
+        @media (max-width: 860px) {
+            .quotation-theme .flow-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quotation-theme .progress-rail {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            .quotation-theme .progress-rail::before {
+                display: none;
+            }
+
+            .quotation-theme .flow-connector {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .quotation-theme .progress-rail {
+                grid-template-columns: 1fr;
+            }
+
+            .quotation-theme .decision-box {
+                grid-template-columns: 1fr;
+            }
+
+            .quotation-theme .flow-card {
+                padding: 1.1rem;
+            }
+
+            .quotation-theme .hero-title {
+                letter-spacing: -.025em;
+            }
+        }
+
+        /* KEYFRAMES & ANIMATIONS */
+        @keyframes cardIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseCard {
+
+            0%,
+            100% {
+                box-shadow: 0 10px 30px rgba(16, 42, 67, .1);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(0, 167, 165, .2), 0 18px 45px rgba(16, 42, 67, .17);
+            }
+        }
+
+        @keyframes card-enter {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 min-h-screen text-slate-100 flex flex-col font-sans">
+
+    <!-- Tab Switcher Nav Bar -->
+    <nav
+        class="switcher-nav sticky top-0 z-50 w-full px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-2">
+            <div
+                class="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center text-slate-950 font-extrabold shadow-md shadow-teal-500/20">
+                S</div>
+            <span class="font-extrabold text-white text-base tracking-wider heading-font">PROCUREMENT SOP</span>
+        </div>
+        <div class="flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/10">
+            <button id="btn-bidding"
+                class="px-5 py-2 rounded-full font-bold text-sm transition-all duration-300 flex items-center gap-2 bg-teal-500 text-slate-950 shadow-lg shadow-teal-500/10">
+                <i data-lucide="gavel" class="w-4 h-4"></i>
+                <span>1. Quy trình eBidding</span>
+            </button>
+            <button id="btn-quotation"
+                class="px-5 py-2 rounded-full font-bold text-sm transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>2. Quy trình eQuotation</span>
+            </button>
+        </div>
+        <div class="hidden md:flex items-center gap-2 text-slate-400 text-xs font-semibold eyebrow">
+            <span>SOP OVERALL v1.0</span>
+        </div>
+    </nav>
+
+    <!-- 1. EBIDDING SECTION -->
+    <div id="bidding-section" class="bidding-theme theme-container">
+        <div class="app-shell w-full">
+            <header data-template-id="hero-section" class="canva-header hero-band"
+                style="background: linear-gradient(120deg, rgb(16, 47, 80), rgb(7, 95, 112));">
+                <div class="max-w-7xl mx-auto px-5 sm:px-8 py-9 sm:py-12">
+                    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-7">
+                        <div class="max-w-4xl">
+                            <div class="flex items-center gap-3 mb-4"><span class="w-9 h-px bg-[#f4b942]"></span>
+                                <p data-template-id="hero-eyebrow" class="canva-text eyebrow"
+                                    style="color: rgb(169, 228, 223); font-weight: 700; font-style: normal; font-size: 12px; letter-spacing: 0.18rem;">
+                                    Procurement Operations · Standard Operating Procedure</p>
+                            </div>
+                            <h1 data-template-id="page-title" class="canva-text leading-tight"
+                                style="color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 42px; letter-spacing: -0.04rem; line-height: 1.1;">
+                                EBIDDING OVERALL PROCESS</h1>
+                            <p data-template-id="page-subtitle" class="canva-text mt-4 max-w-3xl leading-relaxed"
+                                style="color: rgb(214, 232, 236); font-weight: 400; font-style: normal; font-size: 17px; line-height: 1.6;">
+                                Quy trình thao tác chuẩn từ khởi tạo hồ sơ mời thầu đến phê duyệt kết quả và chuyển tiếp
+                                sang E‑Quotation.</p>
+                        </div>
+                        <aside data-template-id="legend-panel" class="canva-panel rounded-2xl px-5 py-4 min-w-[260px]"
+                            aria-label="Chú giải sơ đồ" style="background: rgba(255, 255, 255, 0.1);">
+                            <h2 data-template-id="legend-title" class="canva-text mb-3"
+                                style="color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 12px; letter-spacing: 0.12rem;">
+                                CHÚ GIẢI LUỒNG</h2>
+                            <div class="flex flex-wrap gap-x-5 gap-y-2">
+                                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#16856b]"
+                                        aria-hidden="true"></span> <span data-template-id="legend-yes"
+                                        class="canva-text"
+                                        style="color: rgb(234, 245, 244); font-weight: 400; font-style: normal; font-size: 12px;">Đồng
+                                        ý / Tham gia</span>
+                                </div>
+                                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#c84a47]"
+                                        aria-hidden="true"></span> <span data-template-id="legend-no" class="canva-text"
+                                        style="color: rgb(234, 245, 244); font-weight: 400; font-style: normal; font-size: 12px;">Từ
+                                        chối / Không tham gia</span>
+                                </div>
+                                <div class="flex items-center gap-2"><span class="w-5 h-2 rounded-full bg-[#f4b942]"
+                                        aria-hidden="true"></span> <span data-template-id="legend-state"
+                                        class="canva-text"
+                                        style="color: rgb(234, 245, 244); font-weight: 400; font-style: normal; font-size: 12px;">Trạng
+                                        thái hệ thống</span>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </header>
+            <nav data-template-id="process-navigation"
+                class="canva-menu bg-white/95 border-b border-[#d8e2e7] sticky top-[61px] z-30 shadow-sm"
+                aria-label="Điều hướng các bước" style="background: rgb(255, 255, 255);">
+                <div class="process-nav max-w-7xl mx-auto px-4 overflow-x-auto">
+                    <div class="flex items-center justify-between py-2 min-w-[768px]">
+                        <button class="nav-step is-active flex flex-col items-center gap-1 flex-1 text-center py-2"
+                            data-target="step-1" aria-current="step">
+                            <span class="nav-dot">1</span>
+                            <span class="text-[11px] font-semibold text-slate-600 mt-1">Khởi tạo Bidding</span>
+                        </button>
+                        <button class="nav-step flex flex-col items-center gap-1 flex-1 text-center py-2"
+                            data-target="step-2">
+                            <span class="nav-dot">2</span>
+                            <span class="text-[11px] font-semibold text-slate-600 mt-1">Phê duyệt Lệnh</span>
+                        </button>
+                        <button class="nav-step flex flex-col items-center gap-1 flex-1 text-center py-2"
+                            data-target="step-3">
+                            <span class="nav-dot">3</span>
+                            <span class="text-[11px] font-semibold text-slate-600 mt-1">Nộp Hồ Sơ Dự Thầu</span>
+                        </button>
+                        <button class="nav-step flex flex-col items-center gap-1 flex-1 text-center py-2"
+                            data-target="step-4">
+                            <span class="nav-dot">4</span>
+                            <span class="text-[11px] font-semibold text-slate-600 mt-1">Đóng Thầu</span>
+                        </button>
+                        <button class="nav-step flex flex-col items-center gap-1 flex-1 text-center py-2"
+                            data-target="step-5">
+                            <span class="nav-dot">5</span>
+                            <span class="text-[11px] font-semibold text-slate-600 mt-1">Mở Thầu &amp; Thẩm Định</span>
+                        </button>
+                        <button class="nav-step flex flex-col items-center gap-1 flex-1 text-center py-2"
+                            data-target="step-6">
+                            <span class="nav-dot">6</span>
+                            <span class="text-[11px] font-semibold text-slate-600 mt-1">Phê Duyệt Kết Thúc</span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+            <main class="relative max-w-7xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
+                <section aria-labelledby="process-heading">
+                    <div class="flex items-end justify-between gap-5 mb-9">
+                        <div>
+                            <p data-template-id="process-kicker" class="canva-text eyebrow mb-2"
+                                style="color: rgb(0, 138, 136); font-weight: 700; font-style: normal; font-size: 12px; letter-spacing: 0.15rem;">
+                                6 giai đoạn · 5 nhóm vai trò</p>
+                            <h2 id="process-heading" data-template-id="process-heading" class="canva-text"
+                                style="color: rgb(16, 42, 67); font-weight: 700; font-style: normal; font-size: 29px;">
+                                Luồng
+                                xử lý tổng thể</h2>
+                        </div>
+                    </div>
+                    <div class="process-grid grid md:grid-cols-2 gap-x-14 gap-y-7">
+                        <article id="step-1" data-template-id="step-1-card"
+                            class="canva-card step-card left-card rounded-2xl border border-[#d4e0e5] p-5 sm:p-6 shadow-[0_10px_30px_rgba(16,42,67,.08)]"
+                            style="animation-delay: 0.05s; background: rgb(255, 255, 255);">
+                            <div class="flex items-start gap-4">
+                                <div class="step-number text-4xl text-[#00a7a5] leading-none">
+                                    01
+                                </div>
+                                <div class="min-w-0 flex-1"><span data-template-id="step-1-role"
+                                        class="canva-tag inline-flex rounded-full px-3 py-1 mb-3"
+                                        style="background: rgb(223, 245, 242); color: rgb(8, 118, 111); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.08rem;">PURCHASER</span>
+                                    <h3 data-template-id="step-1-title" class="canva-text leading-snug"
+                                        style="color: rgb(16, 42, 67); font-weight: 700; font-style: normal; font-size: 23px;">
+                                        Khởi tạo Bidding</h3>
+                                </div>
+                            </div>
+                            <div class="mt-5 space-y-4">
+                                <div>
+                                    <p data-template-id="action-label-1" class="canva-text mb-1"
+                                        style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                        HÀNH ĐỘNG</p>
+                                    <p data-template-id="step-1-action" class="canva-text leading-relaxed"
+                                        style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                        Nhập thông tin Bidding gồm Header, Items, danh sách Committee và danh sách
+                                        Vendor.
+                                    </p>
+                                </div>
+                                <div class="flex gap-3 items-start"><span class="flow-arrow mt-0.5"
+                                        aria-hidden="true"><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
+                                    <div>
+                                        <p data-template-id="output-label-1" class="canva-text mb-1"
+                                            style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                            ĐẦU RA</p>
+                                        <p data-template-id="step-1-output" class="canva-text leading-relaxed"
+                                            style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                            Hệ thống chuyển hồ sơ sang cấp Quản lý để xem xét.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        <article id="step-2" data-template-id="step-2-card"
+                            class="canva-card step-card right-card md:mt-20 rounded-2xl border border-[#d4e0e5] p-5 sm:p-6 shadow-[0_10px_30px_rgba(16,42,67,.08)]"
+                            style="animation-delay: 0.12s; background: rgb(255, 255, 255);">
+                            <div class="flex items-start gap-4">
+                                <div class="step-number text-4xl text-[#00a7a5] leading-none">
+                                    02
+                                </div>
+                                <div class="min-w-0 flex-1"><span data-template-id="step-2-role"
+                                        class="canva-tag inline-flex rounded-full px-3 py-1 mb-3"
+                                        style="background: rgb(232, 237, 248); color: rgb(51, 79, 135); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.07rem;">SUPERVISOR
+                                        / MANAGER</span>
+                                    <h3 data-template-id="step-2-title" class="canva-text leading-snug"
+                                        style="color: rgb(16, 42, 67); font-weight: 700; font-style: normal; font-size: 23px;">
+                                        Phê duyệt Lệnh Mời Thầu</h3>
+                                </div>
+                            </div>
+                            <div class="mt-5">
+                                <p data-template-id="action-label-2" class="canva-text mb-1"
+                                    style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                    HÀNH ĐỘNG</p>
+                                <p data-template-id="step-2-action" class="canva-text leading-relaxed"
+                                    style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                    Xem xét hồ sơ dự án và quyết định phê duyệt.</p>
+                            </div>
+                            <div class="decision-row mt-5">
+                                <div data-template-id="step-2-no-branch"
+                                    class="canva-panel branch branch-no rounded-xl p-4"
+                                    style="background: rgb(255, 245, 244);">
+                                    <div class="flex items-center gap-2 mb-2"><i data-lucide="x"
+                                            class="w-4 h-4 text-[#c84a47]" aria-hidden="true"></i> <span
+                                            data-template-id="step-2-no-label" class="canva-tag"
+                                            style="color: rgb(169, 54, 51); font-weight: 700; font-style: normal; font-size: 11px;">NO
+                                            · TỪ CHỐI</span>
+                                    </div>
+                                    <p data-template-id="step-2-no-text" class="canva-text leading-relaxed"
+                                        style="color: rgb(93, 58, 56); font-weight: 400; font-style: normal; font-size: 13px; line-height: 1.5;">
+                                        Nhập lý do từ chối → Trả hồ sơ cho Purchaser chỉnh sửa và Re-submit.</p>
+                                </div>
+                                <div data-template-id="step-2-yes-branch"
+                                    class="canva-panel branch branch-yes rounded-xl p-4"
+                                    style="background: rgb(239, 250, 246);">
+                                    <div class="flex items-center gap-2 mb-2"><i data-lucide="check"
+                                            class="w-4 h-4 text-[#16856b]" aria-hidden="true"></i> <span
+                                            data-template-id="step-2-yes-label" class="canva-tag"
+                                            style="color: rgb(18, 108, 88); font-weight: 700; font-style: normal; font-size: 11px;">YES
+                                            · ĐỒNG Ý</span>
+                                    </div>
+                                    <p data-template-id="step-2-yes-text" class="canva-text leading-relaxed"
+                                        style="color: rgb(40, 90, 79); font-weight: 400; font-style: normal; font-size: 13px; line-height: 1.5;">
+                                        Hệ thống tự động gửi Email thư mời tham gia đến các Vendor.</p>
+                                </div>
+                            </div>
+                        </article>
+                        <article id="step-3" data-template-id="step-3-card"
+                            class="canva-card step-card left-card rounded-2xl border border-[#d4e0e5] p-5 sm:p-6 shadow-[0_10px_30px_rgba(16,42,67,.08)]"
+                            style="animation-delay: 0.19s; background: rgb(255, 255, 255);">
+                            <div class="flex items-start gap-4">
+                                <div class="step-number text-4xl text-[#00a7a5] leading-none">
+                                    03
+                                </div>
+                                <div class="min-w-0 flex-1"><span data-template-id="step-3-role"
+                                        class="canva-tag inline-flex rounded-full px-3 py-1 mb-3"
+                                        style="background: rgb(231, 243, 250); color: rgb(23, 101, 133); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.07rem;">VENDOR
+                                        / SUPPLIER</span>
+                                    <h3 data-template-id="step-3-title" class="canva-text leading-snug"
+                                        style="color: rgb(16, 42, 67); font-weight: 700; font-style: normal; font-size: 23px;">
+                                        Nộp Hồ Sơ Dự Thầu</h3>
+                                </div>
+                            </div>
+                            <div class="mt-5">
+                                <p data-template-id="action-label-3" class="canva-text mb-1"
+                                    style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                    HÀNH ĐỘNG</p>
+                                <p data-template-id="step-3-action" class="canva-text leading-relaxed"
+                                    style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                    Nhận Email thư mời, truy cập hệ thống và xác nhận tham gia.</p>
+                            </div>
+                            <div class="decision-row mt-5">
+                                <div data-template-id="step-3-no-branch"
+                                    class="canva-panel branch branch-no rounded-xl p-4"
+                                    style="background: rgb(255, 245, 244);">
+                                    <div class="flex items-center gap-2 mb-2"><i data-lucide="minus"
+                                            class="w-4 h-4 text-[#c84a47]" aria-hidden="true"></i> <span
+                                            data-template-id="step-3-no-label" class="canva-tag"
+                                            style="color: rgb(169, 54, 51); font-weight: 700; font-style: normal; font-size: 11px;">NO
+                                            · KHÔNG THAM GIA</span>
+                                    </div>
+                                    <p data-template-id="step-3-no-text" class="canva-text leading-relaxed"
+                                        style="color: rgb(93, 58, 56); font-weight: 400; font-style: normal; font-size: 13px; line-height: 1.5;">
+                                        Bỏ qua; hệ thống ghi nhận Vendor từ chối tham gia.</p>
+                                </div>
+                                <div data-template-id="step-3-yes-branch"
+                                    class="canva-panel branch branch-yes rounded-xl p-4"
+                                    style="background: rgb(239, 250, 246);">
+                                    <div class="flex items-center gap-2 mb-2"><i data-lucide="check"
+                                            class="w-4 h-4 text-[#16856b]" aria-hidden="true"></i> <span
+                                            data-template-id="step-3-yes-label" class="canva-tag"
+                                            style="color: rgb(18, 108, 88); font-weight: 700; font-style: normal; font-size: 11px;">YES
+                                            · THAM GIA</span>
+                                    </div>
+                                    <p data-template-id="step-3-yes-text" class="canva-text leading-relaxed"
+                                        style="color: rgb(40, 90, 79); font-weight: 400; font-style: normal; font-size: 13px; line-height: 1.5;">
+                                        Điền Price, Commercial terms, Delivery, Warranty… và nộp bài.</p>
+                                </div>
+                            </div><span data-template-id="status-bidding"
+                                class="canva-tag status-pill inline-flex rounded-md px-3 py-1.5 mt-4"
+                                style="background: rgb(223, 245, 242); color: rgb(8, 118, 111); font-weight: 700; font-style: normal; font-size: 11px;">State:
+                                Bidding</span>
+                        </article>
+                        <article id="step-4" data-template-id="step-4-card"
+                            class="canva-card step-card right-card md:mt-20 rounded-2xl border border-[#d4e0e5] p-5 sm:p-6 shadow-[0_10px_30px_rgba(16,42,67,.08)]"
+                            style="animation-delay: 0.26s; background: rgb(255, 255, 255);">
+                            <div class="flex items-start gap-4">
+                                <div class="step-number text-4xl text-[#00a7a5] leading-none">
+                                    04
+                                </div>
+                                <div class="min-w-0 flex-1"><span data-template-id="step-4-role"
+                                        class="canva-tag inline-flex rounded-full px-3 py-1 mb-3"
+                                        style="background: rgb(255, 240, 199); color: rgb(122, 82, 0); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.08rem;">DOA</span>
+                                    <h3 data-template-id="step-4-title" class="canva-text leading-snug"
+                                        style="color: rgb(16, 42, 67); font-weight: 700; font-style: normal; font-size: 23px;">
+                                        Đóng Thầu</h3>
+                                </div>
+                            </div>
+                            <div class="mt-5 space-y-4">
+                                <div>
+                                    <p data-template-id="action-label-4" class="canva-text mb-1"
+                                        style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                        HÀNH ĐỘNG</p>
+                                    <p data-template-id="step-4-action" class="canva-text leading-relaxed"
+                                        style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                        Khi đến thời hạn, hoặc chủ động trước hạn, DOA thực hiện Close Bidding.</p>
+                                </div>
+                                <div class="flex gap-3 items-start"><span class="flow-arrow mt-0.5"
+                                        aria-hidden="true"><i data-lucide="lock" class="w-3.5 h-3.5"></i></span>
+                                    <div>
+                                        <p data-template-id="output-label-4" class="canva-text mb-1"
+                                            style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                            ĐẦU RA</p>
+                                        <p data-template-id="step-4-output" class="canva-text leading-relaxed"
+                                            style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                            Khóa tính năng chỉnh sửa của Vendor và tự động gửi Email thông báo đóng
+                                            thầu.
+                                        </p>
+                                    </div>
+                                </div><span data-template-id="status-closed"
+                                    class="canva-tag status-pill inline-flex rounded-md px-3 py-1.5"
+                                    style="background: rgb(232, 237, 242); color: rgb(51, 78, 104); font-weight: 700; font-style: normal; font-size: 11px;">State:
+                                    Closed Bidding</span>
+                            </div>
+                        </article>
+                        <article id="step-5" data-template-id="step-5-card"
+                            class="canva-card step-card left-card rounded-2xl border border-[#d4e0e5] p-5 sm:p-6 shadow-[0_10px_30px_rgba(16,42,67,.08)]"
+                            style="animation-delay: 0.33s; background: rgb(255, 255, 255);">
+                            <div class="flex items-start gap-4">
+                                <div class="step-number text-4xl text-[#00a7a5] leading-none">
+                                    05
+                                </div>
+                                <div class="min-w-0 flex-1"><span data-template-id="step-5-role"
+                                        class="canva-tag inline-flex rounded-full px-3 py-1 mb-3"
+                                        style="background: rgb(240, 234, 250); color: rgb(98, 70, 138); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.08rem;">COMMITTEE</span>
+                                    <h3 data-template-id="step-5-title" class="canva-text leading-snug"
+                                        style="color: rgb(16, 42, 67); font-weight: 700; font-style: normal; font-size: 23px;">
+                                        Mở Thầu &amp; Thẩm Định</h3>
+                                </div>
+                            </div>
+                            <div class="mt-5">
+                                <p data-template-id="action-label-5" class="canva-text mb-3"
+                                    style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                    HÀNH ĐỘNG</p>
+                                <div class="space-y-3">
+                                    <div class="flex gap-3 items-start"><span class="flow-arrow mt-0.5"
+                                            aria-hidden="true"><i data-lucide="unlock" class="w-3.5 h-3.5"></i></span>
+                                        <p data-template-id="step-5-action-1" class="canva-text leading-relaxed"
+                                            style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                            Thực hiện Open Bidding để mở niêm phong / giải mã thông tin báo giá.</p>
+                                    </div>
+                                    <div class="flex gap-3 items-start"><span class="flow-arrow mt-0.5"
+                                            aria-hidden="true"><i data-lucide="clipboard-check"
+                                                class="w-3.5 h-3.5"></i></span>
+                                        <p data-template-id="step-5-action-2" class="canva-text leading-relaxed"
+                                            style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                            Thẩm định chi tiết và nhập đánh giá Đạt / Không đạt kèm lý do, nhận xét.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div data-template-id="step-5-output-panel" class="canva-panel rounded-xl p-4 mt-5"
+                                style="background: rgb(243, 247, 249);">
+                                <p data-template-id="output-label-5" class="canva-text mb-1"
+                                    style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                    ĐẦU RA</p>
+                                <p data-template-id="step-5-output" class="canva-text leading-relaxed"
+                                    style="color: rgb(51, 78, 104); font-weight: 600; font-style: normal; font-size: 14px;">
+                                    Báo cáo thẩm định được chuyển sang DOA.</p>
+                            </div>
+                        </article>
+                        <article id="step-6" data-template-id="step-6-card"
+                            class="canva-card step-card right-card md:mt-20 rounded-2xl border border-[#d4e0e5] p-5 sm:p-6 shadow-[0_10px_30px_rgba(16,42,67,.08)]"
+                            style="animation-delay: 0.4s; background: rgb(255, 255, 255);">
+                            <div class="flex items-start gap-4">
+                                <div class="step-number text-4xl text-[#00a7a5] leading-none">
+                                    06
+                                </div>
+                                <div class="min-w-0 flex-1"><span data-template-id="step-6-role"
+                                        class="canva-tag inline-flex rounded-full px-3 py-1 mb-3"
+                                        style="background: rgb(255, 240, 199); color: rgb(122, 82, 0); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.08rem;">DOA
+                                        &amp; SYSTEM</span>
+                                    <h3 data-template-id="step-6-title" class="canva-text leading-snug"
+                                        style="color: rgb(16, 42, 67); font-weight: 700; font-style: normal; font-size: 23px;">
+                                        Phê Duyệt Kết Thúc &amp; Chuyển Tiếp</h3>
+                                </div>
+                            </div>
+                            <div class="mt-5">
+                                <p data-template-id="action-label-6" class="canva-text mb-1"
+                                    style="color: rgb(130, 154, 177); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.1rem;">
+                                    HÀNH ĐỘNG</p>
+                                <p data-template-id="step-6-action" class="canva-text leading-relaxed"
+                                    style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                    DOA xem xét kết quả thẩm định và phê duyệt hoàn tất vòng Bidding.</p>
+                            </div>
+                            <div class="mt-5 space-y-3">
+                                <div class="flex gap-3 items-start"><span class="flow-arrow mt-0.5"
+                                        aria-hidden="true"><i data-lucide="mail" class="w-3.5 h-3.5"></i></span>
+                                    <p data-template-id="step-6-output-1" class="canva-text leading-relaxed"
+                                        style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                        Hệ thống tự động gửi Email thông báo kết thúc thầu cho Vendor.</p>
+                                </div>
+                                <div class="flex gap-3 items-start"><span class="flow-arrow mt-0.5"
+                                        aria-hidden="true"><i data-lucide="git-merge" class="w-3.5 h-3.5"></i></span>
+                                    <p data-template-id="step-6-output-2" class="canva-text leading-relaxed"
+                                        style="color: rgb(51, 78, 104); font-weight: 400; font-style: normal; font-size: 14px; line-height: 1.55;">
+                                        Chuyển toàn bộ dữ liệu báo giá để so sánh giá, đàm phán và trình duyệt trúng
+                                        thầu.
+                                    </p>
+                                </div>
+                                <div data-template-id="equotation-panel"
+                                    class="canva-panel flex items-center gap-3 rounded-xl p-4 mt-5 cursor-pointer"
+                                    id="btn-proceed-quotation"
+                                    style="background: linear-gradient(110deg, rgb(223, 245, 242), rgb(255, 240, 199));">
+                                    <i data-lucide="arrow-up-right" class="w-5 h-5 text-[#12355b] flex-none"
+                                        aria-hidden="true"></i>
+                                    <span data-template-id="equotation-label" class="canva-text"
+                                        style="color: rgb(18, 53, 91); font-weight: 700; font-style: normal; font-size: 14px; letter-spacing: 0.06rem;">PROCEED
+                                        TO E‑QUOTATION</span>
+                                </div>
+                                <span data-template-id="status-pending"
+                                    class="canva-tag status-pill inline-flex rounded-md px-3 py-1.5"
+                                    style="background: rgb(255, 240, 199); color: rgb(122, 82, 0); font-weight: 700; font-style: normal; font-size: 11px;">State:
+                                    Approval</span>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </main>
+            <footer data-template-id="finish-section" class="canva-footer relative"
+                style="background: linear-gradient(100deg, rgb(16, 47, 80), rgb(7, 95, 112));">
+                <div class="max-w-7xl mx-auto px-5 sm:px-8 py-8">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 text-center"><span
+                            class="w-16 h-px bg-white/40" aria-hidden="true"></span>
+                        <div class="flex items-center gap-3"><span
+                                class="w-10 h-10 rounded-full bg-[#f4b942] text-[#12355b] flex items-center justify-center"
+                                aria-hidden="true"> <i data-lucide="flag" class="w-5 h-5"></i> </span>
+                            <div class="text-left">
+                                <p data-template-id="finish-label" class="canva-text"
+                                    style="color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 18px; letter-spacing: 0.12rem;">
+                                    FINISH</p>
+                                <p data-template-id="finish-note" class="canva-text"
+                                    style="color: rgb(205, 228, 231); font-weight: 400; font-style: normal; font-size: 13px;">
+                                    Hoàn tất quy trình eBidding</p>
+                            </div>
+                        </div><span class="w-16 h-px bg-white/40" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 2. EQUOTATION SECTION -->
+    <div id="quotation-section" class="quotation-theme theme-container hidden">
+        <div class="app-shell w-full">
+            <header class="w-full px-5 sm:px-8 lg:px-12 pt-7">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3"><span data-template-id="sop-kicker"
+                                class="canva-tag eyebrow rounded-full px-3 py-1.5 font-bold"
+                                style="background: rgb(66, 211, 229); color: rgb(6, 32, 42); font-weight: 800; font-style: normal; font-size: 12px; letter-spacing: 0.12rem;">Standard
+                                Operating Procedure</span>
+                            <span data-template-id="document-code" class="canva-text eyebrow"
+                                style="color: rgb(145, 180, 189); font-weight: 700; font-style: normal; font-size: 11px; letter-spacing: 0.11rem;">PROCUREMENT
+                                • E-QTN / 04</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2" aria-label="Chú giải vai trò"><span
+                                data-template-id="legend-purchaser" class="canva-tag role-chip"
+                                style="color: rgb(66, 211, 229); font-weight: 600; font-style: normal; font-size: 13px;">●
+                                Purchaser</span>
+                            <span data-template-id="legend-approver" class="canva-tag role-chip"
+                                style="color: rgb(255, 200, 87); font-weight: 600; font-style: normal; font-size: 13px;">●
+                                Approvers / DOA</span>
+                            <span data-template-id="legend-system" class="canva-tag role-chip"
+                                style="color: rgb(93, 226, 165); font-weight: 600; font-style: normal; font-size: 13px;">●
+                                System</span>
+                        </div>
+                    </div>
+                    <div class="top-rule my-7"></div>
+                    <div class="grid lg:grid-cols-[1fr_auto] items-end gap-7">
+                        <div>
+                            <p data-template-id="hero-overline" class="canva-text eyebrow mb-3"
+                                style="color: rgb(66, 211, 229); font-weight: 700; font-style: normal; font-size: 13px; letter-spacing: 0.15rem;">
+                                Quy trình thao tác chuẩn • Overall process</p>
+                            <h1 data-template-id="hero-title" class="canva-text heading-font hero-title"
+                                style="color: rgb(244, 251, 252); font-weight: 800; font-style: normal; font-size: 58px; letter-spacing: -0.04rem; line-height: 0.98;">
+                                E-Quotation Approval Flow</h1>
+                            <p data-template-id="hero-description" class="canva-text max-w-3xl mt-5 leading-relaxed"
+                                style="color: rgb(185, 205, 210); font-weight: 400; font-style: normal; font-size: 17px; line-height: 1.55;">
+                                Từ khởi tạo báo giá đến phê duyệt nhà thầu và phát hành Purchase Order — một luồng kiểm
+                                soát
+                                xuyên suốt, có vòng lặp chỉnh sửa rõ ràng.</p>
+                        </div>
+                        <div class="flex flex-wrap lg:flex-col gap-2 lg:items-end">
+                            <button id="expand-toggle" type="button" class="utility-button" aria-pressed="false">
+                                <span id="expand-label">
+                                    <i data-lucide="unfold-vertical" aria-hidden="true"></i>
+                                    <span data-template-id="expand-all-label" class="canva-text"
+                                        style="color: rgb(238, 252, 253); font-weight: 700; font-style: normal; font-size: 13px;">Mở
+                                        tất cả / Expand all</span>
+                                </span>
+                                <span id="collapse-label" class="hidden-state">
+                                    <i data-lucide="fold-vertical" aria-hidden="true"></i>
+                                    <span data-template-id="collapse-all-label" class="canva-text"
+                                        style="color: rgb(238, 252, 253); font-weight: 700; font-style: normal; font-size: 13px;">Thu
+                                        gọn / Collapse</span>
+                                </span>
+                            </button>
+                            <button id="next-step" type="button" class="utility-button">
+                                <span data-template-id="next-step-label" class="canva-text"
+                                    style="color: rgb(238, 252, 253); font-weight: 700; font-style: normal; font-size: 13px;">Bước
+                                    tiếp / Next step</span>
+                                <i data-lucide="arrow-down-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main class="w-full px-5 sm:px-8 lg:px-12 py-9">
+                <div class="max-w-7xl mx-auto">
+                    <nav class="mb-8" aria-label="Tiến độ quy trình báo giá">
+                        <div class="progress-rail">
+                            <button type="button" class="progress-button step-1" data-target="step-card-1"
+                                aria-current="step">
+                                <span class="progress-number">01</span>
+                                <span data-template-id="progress-1-title" class="canva-text block mt-3 font-bold"
+                                    style="color: rgb(234, 252, 255); font-weight: 700; font-style: normal; font-size: 14px;">Khởi
+                                    tạo Form</span>
+                                <span data-template-id="progress-1-role" class="canva-text block mt-1"
+                                    style="color: rgb(135, 169, 177); font-weight: 400; font-style: normal; font-size: 12px;">Purchaser</span>
+                            </button>
+                            <button type="button" class="progress-button step-2" data-target="step-card-2">
+                                <span class="progress-number">02</span>
+                                <span data-template-id="progress-2-title" class="canva-text block mt-3 font-bold"
+                                    style="color: rgb(234, 252, 255); font-weight: 700; font-style: normal; font-size: 14px;">Approval
+                                    Quotation</span>
+                                <span data-template-id="progress-2-role" class="canva-text block mt-1"
+                                    style="color: rgb(135, 169, 177); font-weight: 400; font-style: normal; font-size: 12px;">Approvers</span>
+                            </button>
+                            <button type="button" class="progress-button step-3" data-target="step-card-3">
+                                <span class="progress-number">03</span>
+                                <span data-template-id="progress-3-title" class="canva-text block mt-3 font-bold"
+                                    style="color: rgb(234, 252, 255); font-weight: 700; font-style: normal; font-size: 14px;">Approval
+                                    Winning Bid</span>
+                                <span data-template-id="progress-3-role" class="canva-text block mt-1"
+                                    style="color: rgb(135, 169, 177); font-weight: 400; font-style: normal; font-size: 12px;">Approvers
+                                    / DOA</span>
+                            </button>
+                            <button type="button" class="progress-button step-4" data-target="step-card-4">
+                                <span class="progress-number">04</span>
+                                <span data-template-id="progress-4-title" class="canva-text block mt-3 font-bold"
+                                    style="color: rgb(234, 252, 255); font-weight: 700; font-style: normal; font-size: 14px;">Create
+                                    PO</span>
+                                <span data-template-id="progress-4-role" class="canva-text block mt-1"
+                                    style="color: rgb(135, 169, 177); font-weight: 400; font-style: normal; font-size: 12px;">Purchaser
+                                    / System</span>
+                            </button>
+                        </div>
+                    </nav>
+                    <section id="flow-board" class="flow-grid" aria-label="Chi tiết bốn bước quy trình">
+                        <article id="step-card-1" data-step="01" data-index="0" tabindex="0" aria-expanded="true"
+                            data-template-id="step-1-card" class="canva-card flow-card step-1 is-active"
+                            style="--delay: .06s; background: linear-gradient(145deg, rgb(18, 52, 65), rgb(8, 28, 37));">
+                            <div class="step-head">
+                                <div><span data-template-id="step-1-role" class="canva-tag role-badge"
+                                        style="background: rgb(12, 60, 72); color: rgb(94, 229, 242); font-weight: 800; font-style: normal; font-size: 12px; letter-spacing: 0.08rem;">PURCHASER</span>
+                                    <h2 data-template-id="step-1-title" class="canva-text heading-font mt-4"
+                                        style="color: rgb(244, 251, 252); font-weight: 700; font-style: normal; font-size: 28px; line-height: 1.12;">
+                                        Khởi tạo Form Báo Giá</h2>
+                                    <p data-template-id="step-1-subtitle" class="canva-text mt-1 font-semibold"
+                                        style="color: rgb(66, 211, 229); font-weight: 400; font-style: normal; font-size: 14px;">
+                                        Initiate Quotation Form</p>
+                                </div>
+                                <div class="step-icon">
+                                    <i data-lucide="file-plus-2" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                            <div class="card-summary">
+                                <p data-template-id="step-1-action" class="canva-text leading-relaxed"
+                                    style="color: rgb(201, 220, 224); font-weight: 400; font-style: normal; font-size: 15px; line-height: 1.55;">
+                                    Lập Quotation Form từ dữ liệu E-Bidding hoặc nhập thông tin thủ công.</p>
+                            </div>
+                            <div class="card-details">
+                                <div>
+                                    <ul class="detail-list">
+                                        <li><span data-template-id="step-1-detail-1" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Header:
+                                                Tên công ty, Mã Bidding, Loại tài liệu, Phòng ban yêu cầu và Tiêu
+                                                đề.</span></li>
+                                        <li><span data-template-id="step-1-detail-2" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Assign
+                                                Approval: Chỉ định Accounting Verify, Production Advisor và GD
+                                                Advisor.</span></li>
+                                        <li><span data-template-id="step-1-detail-3" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Select
+                                                Winning Bid: Chọn Winning Vendor và các Items tương ứng.</span></li>
+                                        <li><span data-template-id="step-1-detail-4" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Kiểm
+                                                tra dữ liệu và tính đầy đủ của hồ sơ trước khi gửi.</span></li>
+                                    </ul>
+                                    <div data-template-id="step-1-output-panel" class="canva-panel output-strip"
+                                        style="background: rgb(7, 26, 34);"><i data-lucide="send"
+                                            aria-hidden="true"></i>
+                                        <span data-template-id="step-1-output" class="canva-text font-semibold"
+                                            style="color: rgb(234, 252, 255); font-weight: 700; font-style: normal; font-size: 13px;">SUBMIT
+                                            → Chuyển sang Phê duyệt tổng thể</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        <article id="step-card-2" data-step="02" data-index="1" tabindex="0" aria-expanded="false"
+                            data-template-id="step-2-card" class="canva-card flow-card step-2"
+                            style="--delay: .12s; background: linear-gradient(145deg, rgb(51, 45, 34), rgb(17, 30, 34));">
+                            <div class="step-head">
+                                <div><span data-template-id="step-2-role" class="canva-tag role-badge"
+                                        style="background: rgb(58, 50, 30); color: rgb(255, 211, 110); font-weight: 800; font-style: normal; font-size: 12px; letter-spacing: 0.08rem;">APPROVERS</span>
+                                    <h2 data-template-id="step-2-title" class="canva-text heading-font mt-4"
+                                        style="color: rgb(244, 251, 252); font-weight: 700; font-style: normal; font-size: 28px; line-height: 1.12;">
+                                        Phê Duyệt Hồ Sơ Báo Giá</h2>
+                                    <p data-template-id="step-2-subtitle" class="canva-text mt-1 font-semibold"
+                                        style="color: rgb(255, 200, 87); font-weight: 400; font-style: normal; font-size: 14px;">
+                                        Approval Quotation</p>
+                                </div>
+                                <div class="step-icon">
+                                    <i data-lucide="clipboard-check" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                            <div class="card-summary">
+                                <p data-template-id="step-2-action" class="canva-text leading-relaxed"
+                                    style="color: rgb(201, 220, 224); font-weight: 400; font-style: normal; font-size: 15px; line-height: 1.55;">
+                                    Các bên được gán thẩm định và xem xét tổng thể hồ sơ Quotation.</p>
+                            </div>
+                            <div class="card-details">
+                                <div>
+                                    <ul class="detail-list">
+                                        <li><span data-template-id="step-2-detail-1" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Kế
+                                                toán xác minh thông tin tài chính và điều kiện thương mại.</span></li>
+                                        <li><span data-template-id="step-2-detail-2" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Các
+                                                cố vấn kiểm tra tính phù hợp sản xuất, nghiệp vụ và quản trị.</span>
+                                        </li>
+                                    </ul>
+                                    <div class="decision-box">
+                                        <div data-template-id="step-2-return-panel"
+                                            class="canva-panel decision decision-return"
+                                            style="background: rgb(59, 36, 37);">
+                                            <p data-template-id="step-2-return-title" class="canva-text font-bold"
+                                                style="color: rgb(255, 147, 133); font-weight: 800; font-style: normal; font-size: 12px;">
+                                                ↩ REJECT / RETURN</p>
+                                            <p data-template-id="step-2-return-text"
+                                                class="canva-text mt-1 leading-snug"
+                                                style="color: rgb(245, 203, 198); font-weight: 400; font-style: normal; font-size: 13px;">
+                                                Về Update để Purchaser chỉnh sửa, sau đó Re-submit.</p>
+                                        </div>
+                                        <div data-template-id="step-2-approve-panel"
+                                            class="canva-panel decision decision-approve"
+                                            style="background: rgb(21, 60, 49);">
+                                            <p data-template-id="step-2-approve-title" class="canva-text font-bold"
+                                                style="color: rgb(115, 237, 181); font-weight: 800; font-style: normal; font-size: 12px;">
+                                                ✓ APPROVE</p>
+                                            <p data-template-id="step-2-approve-text"
+                                                class="canva-text mt-1 leading-snug"
+                                                style="color: rgb(201, 244, 223); font-weight: 400; font-style: normal; font-size: 13px;">
+                                                Chuyển sang duyệt chi tiết từng Winning Vendor.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        <div class="flow-connector" aria-hidden="true"><i data-lucide="corner-left-up"></i>
+                            <span data-template-id="revision-loop-label" class="canva-text eyebrow"
+                                style="color: rgb(169, 197, 204); font-weight: 800; font-style: normal; font-size: 11px; letter-spacing: 0.13rem;">Update
+                                → Re-submit</span>
+                            <i data-lucide="corner-right-down"></i>
+                        </div>
+                        <article id="step-card-3" data-step="03" data-index="2" tabindex="0" aria-expanded="false"
+                            data-template-id="step-3-card" class="canva-card flow-card step-3"
+                            style="--delay: .18s; background: linear-gradient(145deg, rgb(55, 38, 40), rgb(17, 29, 36));">
+                            <div class="step-head">
+                                <div><span data-template-id="step-3-role" class="canva-tag role-badge"
+                                        style="background: rgb(64, 38, 40); color: rgb(255, 155, 142); font-weight: 800; font-style: normal; font-size: 12px; letter-spacing: 0.08rem;">APPROVERS
+                                        / DOA</span>
+                                    <h2 data-template-id="step-3-title" class="canva-text heading-font mt-4"
+                                        style="color: rgb(244, 251, 252); font-weight: 700; font-style: normal; font-size: 28px; line-height: 1.12;">
+                                        Duyệt Kết Quả Theo Vendor</h2>
+                                    <p data-template-id="step-3-subtitle" class="canva-text mt-1 font-semibold"
+                                        style="color: rgb(255, 127, 110); font-weight: 400; font-style: normal; font-size: 14px;">
+                                        Approval Winning Bid by Each Vendor</p>
+                                </div>
+                                <div class="step-icon">
+                                    <i data-lucide="badge-check" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                            <div class="card-summary">
+                                <p data-template-id="step-3-action" class="canva-text leading-relaxed"
+                                    style="color: rgb(201, 220, 224); font-weight: 400; font-style: normal; font-size: 15px; line-height: 1.55;">
+                                    Cấp thẩm quyền / DOA phê duyệt chi tiết danh sách Vendor trúng thầu.</p>
+                            </div>
+                            <div class="card-details">
+                                <div>
+                                    <ul class="detail-list">
+                                        <li><span data-template-id="step-3-detail-1" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Đối
+                                                chiếu từng Vendor, Item, giá trúng thầu và phạm vi cung cấp.</span></li>
+                                        <li><span data-template-id="step-3-detail-2" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Ra
+                                                quyết định theo đúng hạn mức và thẩm quyền phê duyệt DOA.</span></li>
+                                    </ul>
+                                    <div class="decision-box">
+                                        <div data-template-id="step-3-return-panel"
+                                            class="canva-panel decision decision-return"
+                                            style="background: rgb(59, 36, 37);">
+                                            <p data-template-id="step-3-return-title" class="canva-text font-bold"
+                                                style="color: rgb(255, 147, 133); font-weight: 800; font-style: normal; font-size: 12px;">
+                                                ↩ REJECT</p>
+                                            <p data-template-id="step-3-return-text"
+                                                class="canva-text mt-1 leading-snug"
+                                                style="color: rgb(245, 203, 198); font-weight: 400; font-style: normal; font-size: 13px;">
+                                                Về Update để điều chỉnh danh sách trúng thầu và Re-submit.</p>
+                                        </div>
+                                        <div data-template-id="step-3-approve-panel"
+                                            class="canva-panel decision decision-approve"
+                                            style="background: rgb(21, 60, 49);">
+                                            <p data-template-id="step-3-approve-title" class="canva-text font-bold"
+                                                style="color: rgb(115, 237, 181); font-weight: 800; font-style: normal; font-size: 12px;">
+                                                ✓ APPROVE</p>
+                                            <p data-template-id="step-3-approve-text"
+                                                class="canva-text mt-1 leading-snug"
+                                                style="color: rgb(201, 244, 223); font-weight: 400; font-style: normal; font-size: 13px;">
+                                                Kết quả trúng thầu của các Vendor được phê duyệt.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        <article id="step-card-4" data-step="04" data-index="3" tabindex="0" aria-expanded="false"
+                            data-template-id="step-4-card" class="canva-card flow-card step-4"
+                            style="--delay: .24s; background: linear-gradient(145deg, rgb(23, 56, 47), rgb(10, 32, 37));">
+                            <div class="step-head">
+                                <div><span data-template-id="step-4-role" class="canva-tag role-badge"
+                                        style="background: rgb(22, 60, 49); color: rgb(117, 237, 183); font-weight: 800; font-style: normal; font-size: 12px; letter-spacing: 0.08rem;">PURCHASER
+                                        / SYSTEM</span>
+                                    <h2 data-template-id="step-4-title" class="canva-text heading-font mt-4"
+                                        style="color: rgb(244, 251, 252); font-weight: 700; font-style: normal; font-size: 28px; line-height: 1.12;">
+                                        Tạo Đơn Hàng Mua</h2>
+                                    <p data-template-id="step-4-subtitle" class="canva-text mt-1 font-semibold"
+                                        style="color: rgb(93, 226, 165); font-weight: 400; font-style: normal; font-size: 14px;">
+                                        Create Purchase Order</p>
+                                </div>
+                                <div class="step-icon">
+                                    <i data-lucide="package-check" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                            <div class="card-summary">
+                                <p data-template-id="step-4-action" class="canva-text leading-relaxed"
+                                    style="color: rgb(201, 220, 224); font-weight: 400; font-style: normal; font-size: 15px; line-height: 1.55;">
+                                    Chuyển tiếp dữ liệu báo giá đã duyệt để thực hiện tạo Purchase Order.</p>
+                            </div>
+                            <div class="card-details">
+                                <div>
+                                    <ul class="detail-list">
+                                        <li><span data-template-id="step-4-detail-1" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Hệ
+                                                thống sử dụng dữ liệu Vendor và Item đã được phê duyệt.</span></li>
+                                        <li><span data-template-id="step-4-detail-2" class="canva-text"
+                                                style="color: rgb(199, 217, 222); font-weight: 400; font-style: normal; font-size: 14px;">Purchaser
+                                                kiểm tra thông tin cuối cùng và phát hành đơn hàng mua.</span></li>
+                                    </ul>
+                                    <div data-template-id="step-4-output-panel" class="canva-panel output-strip"
+                                        style="background: rgb(12, 48, 40);"><i data-lucide="check-circle-2"
+                                            aria-hidden="true"></i> <span data-template-id="step-4-output"
+                                            class="canva-text font-semibold"
+                                            style="color: rgb(217, 255, 236); font-weight: 700; font-style: normal; font-size: 13px;">CREATE
+                                            PO → Hoàn tất quy trình</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </section>
+                    <section data-template-id="finish-panel" class="canva-banner finish-panel mt-6"
+                        style="background: linear-gradient(120deg, rgb(16, 80, 63), rgb(9, 43, 48));">
+                        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                            <div class="flex items-center gap-4">
+                                <div class="step-icon step-4">
+                                    <i data-lucide="flag" aria-hidden="true"></i>
+                                </div>
+                                <div>
+                                    <p data-template-id="finish-kicker" class="canva-text eyebrow font-bold"
+                                        style="color: rgb(120, 237, 185); font-weight: 800; font-style: normal; font-size: 11px; letter-spacing: 0.14rem;">
+                                        Approved quotation</p>
+                                    <h2 data-template-id="finish-title" class="canva-text heading-font mt-1"
+                                        style="color: rgb(240, 255, 247); font-weight: 700; font-style: normal; font-size: 25px;">
+                                        Sẵn sàng chuyển thành đơn hàng mua</h2>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 font-bold">
+                                <span data-template-id="finish-create-po" class="canva-tag rounded-full px-4 py-2"
+                                    style="background: rgb(223, 255, 240); color: rgb(11, 81, 61); font-weight: 800; font-style: normal; font-size: 12px;">CREATE
+                                    PO</span>
+                                <i data-lucide="arrow-right" aria-hidden="true"></i>
+                                <span data-template-id="finish-status" class="canva-tag rounded-full px-4 py-2"
+                                    style="background: rgb(93, 226, 165); color: rgb(7, 59, 45); font-weight: 900; font-style: normal; font-size: 12px; letter-spacing: 0.08rem;">FINISH</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+            <footer class="w-full px-5 sm:px-8 lg:px-12 pb-8">
+                <div class="max-w-7xl mx-auto top-rule pt-5 flex flex-col md:flex-row justify-between gap-3">
+                    <p data-template-id="footer-note" class="canva-text"
+                        style="color: rgb(142, 171, 179); font-weight: 400; font-style: normal; font-size: 12px;">Nguyên
+                        tắc: Hồ sơ chỉ chuyển tiếp khi cấp duyệt hiện tại đã Approve.</p>
+                    <p data-template-id="footer-scope" class="canva-text md:text-right"
+                        style="color: rgb(142, 171, 179); font-weight: 400; font-style: normal; font-size: 12px;">Scope:
+                        E-Bidding → Quotation → Winning Bid → Purchase Order</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Combined Scripts -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Initiate Lucide Icons
+            lucide.createIcons();
+
+            // Tab Switching Elements
+            const btnBidding = document.getElementById("btn-bidding");
+            const btnQuotation = document.getElementById("btn-quotation");
+            const biddingSec = document.getElementById("bidding-section");
+            const quotationSec = document.getElementById("quotation-section");
+
+            function showBidding() {
+                biddingSec.classList.remove("hidden");
+                quotationSec.classList.add("hidden");
+
+                // Style Active Bidding Tab (Teal)
+                btnBidding.className = "px-5 py-2 rounded-full font-bold text-sm transition-all duration-300 flex items-center gap-2 bg-teal-500 text-slate-950 shadow-lg shadow-teal-500/10";
+                btnQuotation.className = "px-5 py-2 rounded-full font-bold text-sm transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white";
+                document.title = "SOP - Quy Trình eBidding Overall";
+            }
+
+            function showQuotation() {
+                biddingSec.classList.add("hidden");
+                quotationSec.classList.remove("hidden");
+
+                // Style Active Quotation Tab (Cyan)
+                btnBidding.className = "px-5 py-2 rounded-full font-bold text-sm transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white";
+                btnQuotation.className = "px-5 py-2 rounded-full font-bold text-sm transition-all duration-300 flex items-center gap-2 bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-400/10";
+                document.title = "SOP - Quy Trình E-Quotation Overall";
+            }
+
+            btnBidding.addEventListener("click", showBidding);
+            btnQuotation.addEventListener("click", showQuotation);
+
+            // Bidding Proceed to Quotation Shortcut Button
+            const proceedBtn = document.getElementById("btn-proceed-quotation");
+            if (proceedBtn) {
+                proceedBtn.addEventListener("click", () => {
+                    showQuotation();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+            }
+
+            // ----------------------------------------
+            // EBIDDING PROCESS LOGIC
+            // ----------------------------------------
+            const biddingNavButtons = [...biddingSec.querySelectorAll(".nav-step")];
+            const biddingSteps = [...biddingSec.querySelectorAll(".step-card")];
+
+            biddingNavButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    const target = biddingSec.querySelector("#" + button.dataset.target);
+                    if (!target) return;
+                    target.scrollIntoView({ behavior: "smooth", block: "center" });
+                    target.classList.remove("is-targeted");
+                    void target.offsetWidth; // Trigger reflow
+                    target.classList.add("is-targeted");
+                });
+            });
+
+            const biddingObserver = new IntersectionObserver((entries) => {
+                // Only process intersections if Bidding Section is currently visible
+                if (biddingSec.classList.contains("hidden")) return;
+
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+                if (!visible) return;
+                biddingNavButtons.forEach((button) => {
+                    const active = button.dataset.target === visible.target.id;
+                    button.classList.toggle("is-active", active);
+                    if (active) button.setAttribute("aria-current", "step");
+                    else button.removeAttribute("aria-current");
+                });
+            }, { rootMargin: "-30% 0px -50% 0px", threshold: [0.15, 0.5] });
+
+            biddingSteps.forEach((step) => biddingObserver.observe(step));
+
+
+            // ----------------------------------------
+            // EQUOTATION PROCESS LOGIC
+            // ----------------------------------------
+            const quotationBoard = quotationSec.querySelector("#flow-board");
+            const quotationCards = Array.from(quotationSec.querySelectorAll(".flow-card"));
+            const quotationProgressButtons = Array.from(quotationSec.querySelectorAll(".progress-button"));
+            const quotationExpandToggle = quotationSec.querySelector("#expand-toggle");
+            const quotationExpandLabel = quotationSec.querySelector("#expand-label");
+            const quotationCollapseLabel = quotationSec.querySelector("#collapse-label");
+            const quotationNextButton = quotationSec.querySelector("#next-step");
+            let quotationActiveIndex = 0;
+            let quotationExpanded = false;
+
+            function setQuotationActive(index, shouldScroll) {
+                quotationActiveIndex = Math.max(0, Math.min(index, quotationCards.length - 1));
+
+                quotationCards.forEach((card, cardIndex) => {
+                    const active = cardIndex === quotationActiveIndex;
+                    card.classList.toggle("is-active", active);
+                    card.setAttribute("aria-expanded", String(quotationExpanded || active));
+                });
+
+                quotationProgressButtons.forEach((button, buttonIndex) => {
+                    if (buttonIndex === quotationActiveIndex) {
+                        button.setAttribute("aria-current", "step");
+                    } else {
+                        button.removeAttribute("aria-current");
+                    }
+                });
+
+                if (shouldScroll) {
+                    quotationCards[quotationActiveIndex].scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+            }
+
+            quotationCards.forEach((card, index) => {
+                card.addEventListener("click", () => setQuotationActive(index, false));
+                card.addEventListener("keydown", event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setQuotationActive(index, false);
+                    }
+                });
+            });
+
+            quotationProgressButtons.forEach((button, index) => {
+                button.addEventListener("click", () => setQuotationActive(index, true));
+            });
+
+            quotationExpandToggle.addEventListener("click", () => {
+                quotationExpanded = !quotationExpanded;
+                quotationBoard.classList.toggle("cards-expanded", quotationExpanded);
+                quotationExpandToggle.setAttribute("aria-pressed", String(quotationExpanded));
+                quotationExpandLabel.classList.toggle("hidden-state", quotationExpanded);
+                quotationCollapseLabel.classList.toggle("hidden-state", !quotationExpanded);
+                quotationCards.forEach((card, index) => {
+                    card.setAttribute("aria-expanded", String(quotationExpanded || index === quotationActiveIndex));
+                });
+            });
+
+            quotationNextButton.addEventListener("click", () => {
+                setQuotationActive((quotationActiveIndex + 1) % quotationCards.length, true);
+            });
+
+            // Set initial state for Quotation section
+            setQuotationActive(0, false);
+
+            // Set default view to Bidding Overall Process
+            showBidding();
+        });
+    </script>
+
+    <!-- Canva SDK scripts for editing/resizing integration if opened within the Canva context -->
+    <script src="/_sdk/c939c145c3c74230.editing_sdk.js"></script>
+    <script src="/_sdk/935a53bc2e11fb8d.data_sdk.js" type="text/javascript"></script>
+    <script src="/_sdk/6030e540d4419216.resizing_sdk.js" type="text/javascript"></script>
+</body>
+
+</html>
